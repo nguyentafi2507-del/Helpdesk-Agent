@@ -13,8 +13,14 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from llm_client import (
+    chat_completion,
+    extract_json_object,
+    get_llm_config,
+    is_llm_configured,
+)
 from schemas import IntentClassification, IntentType, classify_intent
-from tools import TOOL_REGISTRY
+from tools import TOOL_DESCRIPTIONS, TOOL_REGISTRY
 
 
 class StepBudget:
@@ -94,6 +100,7 @@ class AgentResult:
     steps_used: int
     max_steps: int
     stopped_reason: str  # "completed" | "loop_detected" | "budget_exhausted"
+    llm_model: str = "rule-based"
     trace: List[str] = field(default_factory=list)
 
 
@@ -101,6 +108,25 @@ PlannerFn = Callable[
     [IntentClassification, List[Dict[str, Any]]],
     Dict[str, Any],
 ]
+
+AGENT_SYSTEM_PROMPT = """Bạn là Helpdesk Agent của cửa hàng quần áo LUNA WEAR.
+Nhiệm vụ của bạn là hỗ trợ khách hàng theo vòng lặp ReAct (Thought -> Action -> Observation -> Final Answer).
+
+Các tool bạn có thể gọi:
+1. lookup_order(order_id: str | null, phone: str | null)
+   - Tra cứu đơn hàng theo mã đơn (VD: "DH1001") hoặc số điện thoại (VD: "0912345678").
+2. check_inventory(product_query: str, size: str | null, color: str | null)
+   - Tra cứu tồn kho sản phẩm quần áo theo tên/mã sản phẩm, size và màu sắc.
+
+Quy tắc quan trọng:
+- KHÔNG tự bịa dữ liệu đơn hàng hay tồn kho; phải gọi tool tương ứng trước khi trả lời.
+- KHÔNG gọi lại cùng một tool với cùng tham số đã gọi trước đó.
+- Với yêu cầu đổi size (return_exchange), hãy gọi lookup_order trước (nếu có mã đơn/SĐT) VÀ gọi check_inventory để kiểm tra size muốn đổi còn hàng không, rồi mới trả lời cuối.
+- Trả về DUY NHẤT một JSON object hợp lệ (không giải thích ngoài JSON) theo 1 trong 2 dạng:
+  Dạng 1 (gọi tool):
+  {"type": "tool", "thought": "lý do ngắn gọn", "tool_name": "lookup_order" | "check_inventory", "args": {...}}
+  Dạng 2 (trả lời cuối cho khách bằng tiếng Việt thân thiện, đầy đủ thông tin từ tool):
+  {"type": "final", "thought": "lý do ngắn gọn", "answer": "câu trả lời chi tiết cho khách hàng"}"""
 
 
 class HelpdeskAgent:
@@ -111,10 +137,67 @@ class HelpdeskAgent:
         max_steps: int = 5,
         max_repeats: int = 2,
         planner: Optional[PlannerFn] = None,
+        use_llm: bool = True,
     ) -> None:
         self.max_steps = max_steps
         self.max_repeats = max_repeats
-        self.planner = planner or self._default_planner
+        self.use_llm = use_llm
+        self._custom_planner = planner
+        self._current_query = ""
+        self.active_model = (
+            get_llm_config()["model"] if (use_llm and is_llm_configured() and planner is None) else "rule-based"
+        )
+        self.planner = planner or (
+            self._llm_planner if (use_llm and is_llm_configured()) else self._default_planner
+        )
+
+    def _llm_planner(
+        self,
+        clf: IntentClassification,
+        observations: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """Dùng LLM (ví dụ Qwen-27B) để quyết định gọi tool hay trả lời cuối."""
+        obs_text = (
+            json.dumps(observations, ensure_ascii=False)
+            if observations
+            else "Chưa có tool nào được gọi."
+        )
+        user_prompt = (
+            f"Tin nhắn khách hàng: {self._current_query}\n"
+            f"Kết quả phân loại ý định (Pydantic): {clf.to_json()}\n"
+            f"Kết quả các bước gọi tool trước đó (Observations): {obs_text}\n\n"
+            "Hãy quyết định bước tiếp theo và trả về DUY NHẤT JSON hợp lệ."
+        )
+        try:
+            raw = chat_completion(
+                messages=[
+                    {"role": "system", "content": AGENT_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0.0,
+                max_tokens=700,
+            )
+            action = extract_json_object(raw)
+            if action.get("type") == "tool" and action.get("tool_name") in TOOL_REGISTRY:
+                args = action.get("args") or {}
+                if isinstance(args, dict):
+                    return {
+                        "type": "tool",
+                        "thought": str(action.get("thought", "")),
+                        "tool_name": action["tool_name"],
+                        "args": args,
+                    }
+            if action.get("type") == "final" and action.get("answer"):
+                return {
+                    "type": "final",
+                    "thought": str(action.get("thought", "")),
+                    "answer": str(action["answer"]),
+                }
+        except Exception:
+            pass
+
+        # Fallback an toàn nếu LLM trả sai format hoặc lỗi kết nối
+        return self._default_planner(clf, observations)
 
     def _default_planner(
         self,
@@ -354,8 +437,13 @@ class HelpdeskAgent:
 
     def run(self, user_query: str) -> AgentResult:
         """Chạy vòng lặp Helpdesk Agent với StepBudget và LoopDetector."""
+        self._current_query = user_query
         trace: List[str] = []
-        classification = classify_intent(user_query)
+        classification = classify_intent(
+            user_query,
+            use_llm=(self.use_llm and self._custom_planner is None),
+        )
+        trace.append(f"[LLM MODEL] {self.active_model}")
         trace.append(f"[INTENT SCHEMA] {classification.to_json()}")
 
         budget = StepBudget(max_steps=self.max_steps)
@@ -378,6 +466,7 @@ class HelpdeskAgent:
                     steps_used=budget.steps_used,
                     max_steps=budget.max_steps,
                     stopped_reason="completed",
+                    llm_model=self.active_model,
                     trace=trace,
                 )
 
@@ -402,6 +491,7 @@ class HelpdeskAgent:
                         steps_used=budget.steps_used,
                         max_steps=budget.max_steps,
                         stopped_reason="loop_detected",
+                        llm_model=self.active_model,
                         trace=trace,
                     )
 
@@ -428,5 +518,6 @@ class HelpdeskAgent:
             steps_used=budget.steps_used,
             max_steps=budget.max_steps,
             stopped_reason="budget_exhausted",
+            llm_model=self.active_model,
             trace=trace,
         )

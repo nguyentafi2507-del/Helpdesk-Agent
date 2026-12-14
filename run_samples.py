@@ -23,6 +23,7 @@ def main() -> None:
         "=" * 78,
         "LUNA WEAR — HELPDESK AGENT TỐI THIỂU (BUỔI 1)",
         f"Thời gian chạy: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        f"LLM đang dùng: {agent.active_model}",
         f"Cấu hình: max_steps={agent.max_steps}, max_repeats={agent.max_repeats}",
         "=" * 78,
         "",

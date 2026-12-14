@@ -1,6 +1,6 @@
 # LUNA WEAR — Helpdesk Agent Tối Thiểu
 
-## 1. Giới thiệu doanh nghiệp hư cấu
+## 1. Giới thiệu doanh nghiệp
 
 **LUNA WEAR** là cửa hàng thời trang trực tuyến chuyên cung cấp các sản phẩm quần áo phong cách tối giản, trẻ trung (áo thun oversize, áo sơ mi oxford, quần jeans, áo khoác denim, váy midi) giao hàng toàn quốc.
 

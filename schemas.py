@@ -15,6 +15,8 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, Field, validator
 
+from llm_client import chat_completion, extract_json_object, is_llm_configured
+
 
 class IntentType(str, Enum):
     """5 loại yêu cầu khách hàng hay gửi tới LUNA WEAR + unknown."""
@@ -182,8 +184,24 @@ def _extract_size(text: str) -> Optional[str]:
     return None
 
 
-def classify_intent(message: str) -> IntentClassification:
-    """Phân loại ý định khách hàng và trả về đối tượng Pydantic IntentClassification."""
+INTENT_SYSTEM_PROMPT = """Bạn là bộ phân loại ý định (Intent Classifier) cho cửa hàng quần áo LUNA WEAR.
+Phân tích tin nhắn khách hàng và trả về DUY NHẤT một JSON object hợp lệ (không giải thích thêm) theo schema:
+{
+  "intent": "order_lookup" | "inventory_check" | "return_exchange" | "size_advice" | "complaint_support" | "unknown",
+  "order_id": string hoặc null (định dạng DH + số, ví dụ "DH1001"),
+  "phone": string hoặc null (số điện thoại VN 9-11 chữ số, ví dụ "0912345678"),
+  "product_query": string hoặc null (tên hoặc mã sản phẩm quần áo),
+  "size": string hoặc null (size mục tiêu khách muốn kiểm tra/đổi, ví dụ "L", "M", "31"),
+  "color": string hoặc null (màu sắc sản phẩm),
+  "confidence": number từ 0.0 đến 1.0
+}
+Lưu ý:
+- Nếu khách hỏi đổi size (ví dụ: mua size M nhưng chật, muốn đổi sang size L) thì intent là "return_exchange" và size là size mục tiêu ("L").
+- Chỉ trả về JSON thuần, không bọc markdown."""
+
+
+def _classify_intent_rule_based(message: str) -> IntentClassification:
+    """Phân loại ý định bằng rule-based (fallback khi không dùng LLM)."""
     text_lower = message.lower()
 
     order_id = _extract_order_id(message)
@@ -238,3 +256,24 @@ def classify_intent(message: str) -> IntentClassification:
         color=color,
         confidence=confidence,
     )
+
+
+def classify_intent(message: str, use_llm: bool = True) -> IntentClassification:
+    """Phân loại ý định khách hàng (dùng LLM nếu đã cấu hình .env, fallback rule-based)."""
+    if use_llm and is_llm_configured():
+        try:
+            raw = chat_completion(
+                messages=[
+                    {"role": "system", "content": INTENT_SYSTEM_PROMPT},
+                    {"role": "user", "content": message},
+                ],
+                temperature=0.0,
+                max_tokens=300,
+            )
+            data = extract_json_object(raw)
+            return IntentClassification(**data)
+        except Exception:
+            # Fallback an toàn nếu LLM trả sai định dạng hoặc lỗi mạng
+            return _classify_intent_rule_based(message)
+
+    return _classify_intent_rule_based(message)
