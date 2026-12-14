@@ -1,0 +1,72 @@
+[
+  {
+    "product_id": "SP001",
+    "name": "Áo thun oversize cotton",
+    "category": "Áo thun",
+    "price_vnd": 250000,
+    "material": "100% Cotton 250gsm thoáng mát",
+    "variants": [
+      {"color": "Đen", "size": "M", "stock": 12},
+      {"color": "Đen", "size": "L", "stock": 7},
+      {"color": "Đen", "size": "XL", "stock": 0},
+      {"color": "Trắng", "size": "M", "stock": 15},
+      {"color": "Trắng", "size": "L", "stock": 9},
+      {"color": "Xám", "size": "L", "stock": 4}
+    ]
+  },
+  {
+    "product_id": "SP002",
+    "name": "Áo sơ mi oxford",
+    "category": "Áo sơ mi",
+    "price_vnd": 380000,
+    "material": "Cotton Oxford đứng form, ít nhăn",
+    "variants": [
+      {"color": "Trắng", "size": "S", "stock": 5},
+      {"color": "Trắng", "size": "M", "stock": 3},
+      {"color": "Trắng", "size": "L", "stock": 6},
+      {"color": "Trắng", "size": "XL", "stock": 2},
+      {"color": "Xanh dương", "size": "M", "stock": 8},
+      {"color": "Xanh dương", "size": "L", "stock": 0}
+    ]
+  },
+  {
+    "product_id": "SP003",
+    "name": "Quần jeans ống suông",
+    "category": "Quần jeans",
+    "price_vnd": 490000,
+    "material": "Denim 13oz không co giãn",
+    "variants": [
+      {"color": "Xanh dương", "size": "29", "stock": 4},
+      {"color": "Xanh dương", "size": "30", "stock": 6},
+      {"color": "Xanh dương", "size": "31", "stock": 2},
+      {"color": "Đen", "size": "30", "stock": 5},
+      {"color": "Đen", "size": "32", "stock": 0}
+    ]
+  },
+  {
+    "product_id": "SP004",
+    "name": "Áo khoác denim",
+    "category": "Áo khoác",
+    "price_vnd": 650000,
+    "material": "Denim dày dặn wash nhẹ",
+    "variants": [
+      {"color": "Xanh navy", "size": "M", "stock": 3},
+      {"color": "Xanh navy", "size": "L", "stock": 2},
+      {"color": "Xanh navy", "size": "XL", "stock": 1},
+      {"color": "Đen", "size": "L", "stock": 4}
+    ]
+  },
+  {
+    "product_id": "SP005",
+    "name": "Váy midi linen",
+    "category": "Váy đầm",
+    "price_vnd": 520000,
+    "material": "Linen tự nhiên mềm nhẹ",
+    "variants": [
+      {"color": "Be", "size": "S", "stock": 6},
+      {"color": "Be", "size": "M", "stock": 4},
+      {"color": "Kem", "size": "S", "stock": 3},
+      {"color": "Kem", "size": "M", "stock": 0}
+    ]
+  }
+]

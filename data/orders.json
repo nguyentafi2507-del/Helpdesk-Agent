@@ -1,0 +1,102 @@
+[
+  {
+    "order_id": "DH1001",
+    "customer_name": "Nguyễn Minh Anh",
+    "phone": "0901234567",
+    "created_at": "2026-12-10",
+    "status": "Đã giao hàng",
+    "delivered_at": "2026-12-12",
+    "estimated_delivery": "2026-12-12",
+    "shipping_carrier": "Giao Hàng Nhanh (GHN)",
+    "tracking_code": "GHN8841001",
+    "return_eligible": true,
+    "items": [
+      {
+        "product_id": "SP002",
+        "name": "Áo sơ mi oxford",
+        "color": "Trắng",
+        "size": "M",
+        "quantity": 1,
+        "price_vnd": 380000
+      }
+    ],
+    "total_vnd": 380000
+  },
+  {
+    "order_id": "DH1002",
+    "customer_name": "Trần Quốc Bảo",
+    "phone": "0912345678",
+    "created_at": "2026-12-12",
+    "status": "Đang vận chuyển",
+    "delivered_at": null,
+    "estimated_delivery": "2026-12-15",
+    "shipping_carrier": "Giao Hàng Tiết Kiệm (GHTK)",
+    "tracking_code": "GHTK9921002",
+    "return_eligible": false,
+    "items": [
+      {
+        "product_id": "SP001",
+        "name": "Áo thun oversize cotton",
+        "color": "Đen",
+        "size": "L",
+        "quantity": 2,
+        "price_vnd": 250000
+      },
+      {
+        "product_id": "SP003",
+        "name": "Quần jeans ống suông",
+        "color": "Xanh dương",
+        "size": "31",
+        "quantity": 1,
+        "price_vnd": 490000
+      }
+    ],
+    "total_vnd": 990000
+  },
+  {
+    "order_id": "DH1003",
+    "customer_name": "Lê Thu Hà",
+    "phone": "0987654321",
+    "created_at": "2026-12-13",
+    "status": "Đang đóng gói",
+    "delivered_at": null,
+    "estimated_delivery": "2026-12-16",
+    "shipping_carrier": "Viettel Post",
+    "tracking_code": "VTP7731003",
+    "return_eligible": false,
+    "items": [
+      {
+        "product_id": "SP005",
+        "name": "Váy midi linen",
+        "color": "Be",
+        "size": "S",
+        "quantity": 1,
+        "price_vnd": 520000
+      }
+    ],
+    "total_vnd": 520000
+  },
+  {
+    "order_id": "DH1004",
+    "customer_name": "Phạm Đức Huy",
+    "phone": "0934567890",
+    "created_at": "2026-12-01",
+    "status": "Đã hủy",
+    "delivered_at": null,
+    "estimated_delivery": null,
+    "shipping_carrier": null,
+    "tracking_code": null,
+    "return_eligible": false,
+    "items": [
+      {
+        "product_id": "SP004",
+        "name": "Áo khoác denim",
+        "color": "Xanh navy",
+        "size": "XL",
+        "quantity": 1,
+        "price_vnd": 650000
+      }
+    ],
+    "total_vnd": 650000
+  }
+]
