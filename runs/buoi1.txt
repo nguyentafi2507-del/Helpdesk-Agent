@@ -1,0 +1,56 @@
+==============================================================================
+LUNA WEAR — HELPDESK AGENT TỐI THIỂU (BUỔI 1)
+Thời gian chạy: 2026-12-14 13:41:18
+Cấu hình: max_steps=5, max_repeats=2
+==============================================================================
+
+--- CÂU HỎI MẪU 1 ---
+Khách hàng: Cho mình kiểm tra đơn hàng DH1002 với số điện thoại 0912345678 giao tới đâu rồi shop?
+Trạng thái vòng lặp: completed (ngân sách bước đã dùng: 2/5)
+Trace:
+  [INTENT SCHEMA] {"intent": "order_lookup", "order_id": "DH1002", "phone": "0912345678", "product_query": null, "size": null, "color": null, "confidence": 0.95}
+  [STEP 1/5] Thought: Khách muốn tra cứu đơn hàng; gọi tool lookup_order để lấy trạng thái mới nhất.
+  [STEP 1/5] Action: lookup_order({"order_id": "DH1002", "phone": "0912345678"})
+  [STEP 1/5] Observation: {"found": true, "orders": [{"order_id": "DH1002", "customer_name": "Trần Quốc Bảo", "phone": "0912345678", "created_at": "2026-12-12", "status": "Đang vận chuyển", "delivered_at": null, "estimated_delivery": "2026-12-15", "shipping_carrier": "Giao Hàng Tiết Kiệm (GHTK)", "tracking_code": "GHTK9921002", "return_eligible": false, "items": [{"product_id": "SP001", "name": "Áo thun oversize cotton", "color": "Đen", "size": "L", "quantity": 2, "price_vnd": 250000}, {"product_id": "SP003", "name": "Quần jeans ống suông", "color": "Xanh dương", "size": "31", "quantity": 1, "price_vnd": 490000}], "total_vnd": 990000}], "message": "Tìm thấy 1 đơn hàng phù hợp."}
+  [STEP 2/5] Thought: Đã có thông tin đơn hàng (hoặc cần hỏi thêm mã đơn/SĐT), tổng hợp câu trả lời cho khách.
+  [STEP 2/5] Final Answer ready.
+Phản hồi của Helpdesk Agent:
+  Chào Trần Quốc Bảo, thông tin đơn hàng DH1002 của bạn như sau:
+  - Trạng thái: Đang vận chuyển
+  - Sản phẩm: Áo thun oversize cotton (Màu Đen, Size L x2), Quần jeans ống suông (Màu Xanh dương, Size 31 x1)
+  - Tổng tiền: 990,000đ
+  - Đơn vị vận chuyển: Giao Hàng Tiết Kiệm (GHTK)
+  - Mã vận đơn: GHTK9921002
+  - Dự kiến giao hàng: 2026-12-15
+
+--- CÂU HỎI MẪU 2 ---
+Khách hàng: Áo thun oversize cotton màu đen size L còn hàng không shop?
+Trạng thái vòng lặp: completed (ngân sách bước đã dùng: 2/5)
+Trace:
+  [INTENT SCHEMA] {"intent": "inventory_check", "order_id": null, "phone": null, "product_query": "áo thun oversize cotton", "size": "L", "color": "đen", "confidence": 0.93}
+  [STEP 1/5] Thought: Khách hỏi tình trạng tồn kho; gọi tool check_inventory để kiểm tra kho JSON.
+  [STEP 1/5] Action: check_inventory({"product_query": "áo thun oversize cotton", "size": "L", "color": "đen"})
+  [STEP 1/5] Observation: {"found": true, "matches": [{"product_id": "SP001", "name": "Áo thun oversize cotton", "category": "Áo thun", "price_vnd": 250000, "material": "100% Cotton 250gsm thoáng mát", "variants": [{"color": "Đen", "size": "L", "stock": 7}], "in_stock": true, "total_stock": 7}], "message": "Tìm thấy 1 sản phẩm phù hợp với 'áo thun oversize cotton'."}
+  [STEP 2/5] Thought: Đã có dữ liệu tồn kho, tổng hợp phản hồi cho khách.
+  [STEP 2/5] Final Answer ready.
+Phản hồi của Helpdesk Agent:
+  Thông tin tồn kho sản phẩm **Áo thun oversize cotton** (SP001 — 250,000đ, 100% Cotton 250gsm thoáng mát):
+  - Màu Đen, Size L: Còn 7 sản phẩm
+
+--- CÂU HỎI MẪU 3 ---
+Khách hàng: Đơn hàng DH1001 của mình đặt áo sơ mi oxford trắng size M nhưng hơi chật, shop kiểm tra giúp đơn và xem size L còn hàng để mình đổi không?
+Trạng thái vòng lặp: completed (ngân sách bước đã dùng: 3/5)
+Trace:
+  [INTENT SCHEMA] {"intent": "return_exchange", "order_id": "DH1001", "phone": null, "product_query": "áo sơ mi oxford", "size": "L", "color": "trắng", "confidence": 0.94}
+  [STEP 1/5] Thought: Khách yêu cầu đổi size/đổi trả; bước 1 tra cứu đơn hàng để xác nhận điều kiện đổi trả.
+  [STEP 1/5] Action: lookup_order({"order_id": "DH1001", "phone": null})
+  [STEP 1/5] Observation: {"found": true, "orders": [{"order_id": "DH1001", "customer_name": "Nguyễn Minh Anh", "phone": "0901234567", "created_at": "2026-12-10", "status": "Đã giao hàng", "delivered_at": "2026-12-12", "estimated_delivery": "2026-12-12", "shipping_carrier": "Giao Hàng Nhanh (GHN)", "tracking_code": "GHN8841001", "return_eligible": true, "items": [{"product_id": "SP002", "name": "Áo sơ mi oxford", "color": "Trắng", "size": "M", "quantity": 1, "price_vnd": 380000}], "total_vnd": 380000}], "message": "Tìm thấy 1 đơn hàng phù hợp."}
+  [STEP 2/5] Thought: Bước 2 kiểm tra tồn kho size khách muốn đổi bằng tool check_inventory.
+  [STEP 2/5] Action: check_inventory({"product_query": "áo sơ mi oxford", "size": "L", "color": "trắng"})
+  [STEP 2/5] Observation: {"found": true, "matches": [{"product_id": "SP002", "name": "Áo sơ mi oxford", "category": "Áo sơ mi", "price_vnd": 380000, "material": "Cotton Oxford đứng form, ít nhăn", "variants": [{"color": "Trắng", "size": "L", "stock": 6}], "in_stock": true, "total_stock": 6}], "message": "Tìm thấy 1 sản phẩm phù hợp với 'áo sơ mi oxford'."}
+  [STEP 3/5] Thought: Đã kiểm tra xong thông tin đơn hàng và tồn kho size cần đổi; tổng hợp hướng dẫn đổi trả.
+  [STEP 3/5] Final Answer ready.
+Phản hồi của Helpdesk Agent:
+  1. Thông tin đơn hàng DH1001 (Nguyễn Minh Anh): Trạng thái 'Đã giao hàng' (giao ngày 2026-12-12) — Đủ điều kiện đổi size trong vòng 7 ngày kể từ ngày nhận hàng.
+  2. Kiểm tra kho đổi size: Áo sơ mi oxford (Màu Trắng, Size L) hiện CÒN 6 sản phẩm.
+  3. Hướng dẫn đổi hàng: Bạn giữ nguyên tem mác sản phẩm, nhắn xác nhận địa chỉ nhận để LUNA WEAR tạo đơn đổi 2 chiều miễn phí ship lần đầu nhé!
